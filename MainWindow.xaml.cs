@@ -21,15 +21,18 @@ namespace LogicSim
         private bool isDrawingWire = false;
         private Line currentWireLine;
         private Ellipse currentStartPinNode;
-        private List<Tuple<Line, Ellipse, Ellipse>> visualWires = new List<Tuple<Line, Ellipse, Ellipse>>();
+        private List<Tuple<Line, Ellipse, Ellipse, Wire>> visualWires = new List<Tuple<Line, Ellipse, Ellipse, Wire>>();
         
         private Dictionary<LogicComponent, Rectangle> componentVisuals = new Dictionary<LogicComponent, Rectangle>();
         private DispatcherTimer simulationTimer;
+
+        private object selectedItem = null;
 
         public MainWindow()
         {
             InitializeComponent();
             engine = new SimulationEngine();
+            LogicCanvas.MouseLeftButtonDown += LogicCanvas_MouseLeftButtonDown;
             LogicCanvas.MouseMove += LogicCanvas_MouseMove;
             LogicCanvas.MouseLeftButtonUp += LogicCanvas_MouseLeftButtonUp;
             
@@ -37,6 +40,75 @@ namespace LogicSim
             simulationTimer.Interval = TimeSpan.FromMilliseconds(50);
             simulationTimer.Tick += SimulationTimer_Tick;
             simulationTimer.Start();
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.Key == Key.Delete && selectedItem != null)
+            {
+                if (selectedItem is LogicComponent comp)
+                {
+                    engine.Components.Remove(comp);
+                    if (componentVisuals.TryGetValue(comp, out var rect))
+                    {
+                        var parent = (Canvas)VisualTreeHelper.GetParent(rect);
+                        LogicCanvas.Children.Remove(parent);
+                        componentVisuals.Remove(comp);
+                    }
+                    
+                    var wiresToRemove = new List<Tuple<Line, Ellipse, Ellipse, Wire>>();
+                    foreach (var vw in visualWires)
+                    {
+                        if (comp.Inputs.Contains(vw.Item4.Target) || comp.Outputs.Contains(vw.Item4.Source))
+                        {
+                            wiresToRemove.Add(vw);
+                        }
+                    }
+                    foreach (var vw in wiresToRemove)
+                    {
+                        engine.Wires.Remove(vw.Item4);
+                        visualWires.Remove(vw);
+                        LogicCanvas.Children.Remove(vw.Item1);
+                    }
+                    SetSelection(null);
+                }
+                else if (selectedItem is Tuple<Line, Ellipse, Ellipse, Wire> vw)
+                {
+                    engine.Wires.Remove(vw.Item4);
+                    visualWires.Remove(vw);
+                    LogicCanvas.Children.Remove(vw.Item1);
+                    SetSelection(null);
+                }
+            }
+        }
+
+        private void SetSelection(object item)
+        {
+            if (selectedItem is LogicComponent oldComp && componentVisuals.ContainsKey(oldComp))
+            {
+                componentVisuals[oldComp].Stroke = Brushes.Black;
+            }
+            else if (selectedItem is Tuple<Line, Ellipse, Ellipse, Wire> oldVw)
+            {
+                oldVw.Item1.Stroke = Brushes.Black;
+            }
+
+            selectedItem = item;
+
+            if (selectedItem is LogicComponent newComp && componentVisuals.ContainsKey(newComp))
+            {
+                componentVisuals[newComp].Stroke = Brushes.Blue;
+            }
+            else if (selectedItem is Tuple<Line, Ellipse, Ellipse, Wire> newVw)
+            {
+                newVw.Item1.Stroke = Brushes.Blue;
+            }
+        }
+
+        private void LogicCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            SetSelection(null);
         }
 
         private void SimulationTimer_Tick(object sender, EventArgs e)
@@ -104,7 +176,8 @@ namespace LogicSim
             {
                 Width = 80,
                 Height = 40,
-                Background = Brushes.Transparent
+                Background = Brushes.Transparent,
+                Tag = component
             };
 
             var rect = new Rectangle
@@ -243,7 +316,16 @@ namespace LogicSim
                         var wire = new Wire { Source = sourcePin, Target = targetPin };
                         engine.Wires.Add(wire);
 
-                        visualWires.Add(new Tuple<Line, Ellipse, Ellipse>(currentWireLine, currentStartPinNode, targetEllipse));
+                        var vw = new Tuple<Line, Ellipse, Ellipse, Wire>(currentWireLine, currentStartPinNode, targetEllipse, wire);
+                        visualWires.Add(vw);
+                        
+                        currentWireLine.Tag = vw;
+                        currentWireLine.MouseLeftButtonDown += (s, ev) =>
+                        {
+                            ev.Handled = true;
+                            SetSelection(vw);
+                        };
+
                         UpdateVisualWires();
 
                         currentWireLine = null;
@@ -278,6 +360,7 @@ namespace LogicSim
             draggedElement = (UIElement)sender;
             clickPosition = e.GetPosition(draggedElement);
             draggedElement.CaptureMouse();
+            SetSelection(((FrameworkElement)sender).Tag);
         }
 
         private void Container_MouseMove(object sender, MouseEventArgs e)
