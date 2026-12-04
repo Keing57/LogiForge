@@ -154,6 +154,33 @@ namespace LogicSim
             SpawnComponent(gate);
         }
 
+        private void BtnXor_Click(object sender, RoutedEventArgs e)
+        {
+            var gate = new GateXOR();
+            gate.Inputs.Add(new Pin());
+            gate.Inputs.Add(new Pin());
+            gate.Outputs.Add(new Pin());
+            SpawnComponent(gate);
+        }
+
+        private void BtnNand_Click(object sender, RoutedEventArgs e)
+        {
+            var gate = new GateNAND();
+            gate.Inputs.Add(new Pin());
+            gate.Inputs.Add(new Pin());
+            gate.Outputs.Add(new Pin());
+            SpawnComponent(gate);
+        }
+
+        private void BtnNor_Click(object sender, RoutedEventArgs e)
+        {
+            var gate = new GateNOR();
+            gate.Inputs.Add(new Pin());
+            gate.Inputs.Add(new Pin());
+            gate.Outputs.Add(new Pin());
+            SpawnComponent(gate);
+        }
+
         private void BtnSwitch_Click(object sender, RoutedEventArgs e)
         {
             var switchComp = new InputSwitch();

@@ -13,6 +13,9 @@
             <Button Content="AND Gate" Margin="0,5" Click="BtnAnd_Click"/>
             <Button Content="OR Gate" Margin="0,5" Click="BtnOr_Click"/>
             <Button Content="NOT Gate" Margin="0,5" Click="BtnNot_Click"/>
+            <Button Content="XOR Gate" Margin="0,5" Click="BtnXor_Click"/>
+            <Button Content="NAND Gate" Margin="0,5" Click="BtnNand_Click"/>
+            <Button Content="NOR Gate" Margin="0,5" Click="BtnNor_Click"/>
             <Button Content="Input Switch" Margin="0,5" Click="BtnSwitch_Click"/>
             <Button Content="Output LED" Margin="0,5" Click="BtnLed_Click"/>
         </StackPanel>
