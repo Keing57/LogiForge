@@ -71,39 +71,21 @@ namespace LogicSim
                         visualWires.Remove(vw);
                         LogicCanvas.Children.Remove(vw.Item1);
                     }
-                    SetSelection(null);
+                    selectedItem = null;
                 }
                 else if (selectedItem is Tuple<Line, Ellipse, Ellipse, Wire> vw)
                 {
                     engine.Wires.Remove(vw.Item4);
                     visualWires.Remove(vw);
                     LogicCanvas.Children.Remove(vw.Item1);
-                    SetSelection(null);
+                    selectedItem = null;
                 }
             }
         }
 
         private void SetSelection(object item)
         {
-            if (selectedItem is LogicComponent oldComp && componentVisuals.ContainsKey(oldComp))
-            {
-                componentVisuals[oldComp].Stroke = Brushes.Black;
-            }
-            else if (selectedItem is Tuple<Line, Ellipse, Ellipse, Wire> oldVw)
-            {
-                oldVw.Item1.Stroke = Brushes.Black;
-            }
-
             selectedItem = item;
-
-            if (selectedItem is LogicComponent newComp && componentVisuals.ContainsKey(newComp))
-            {
-                componentVisuals[newComp].Stroke = Brushes.Blue;
-            }
-            else if (selectedItem is Tuple<Line, Ellipse, Ellipse, Wire> newVw)
-            {
-                newVw.Item1.Stroke = Brushes.Blue;
-            }
         }
 
         private void LogicCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -124,6 +106,27 @@ namespace LogicSim
                 if (kvp.Key is OutputLED led)
                 {
                     kvp.Value.Fill = led.IsLit ? Brushes.Red : Brushes.DarkRed;
+                }
+
+                if (selectedItem == kvp.Key)
+                {
+                    kvp.Value.Stroke = Brushes.Blue;
+                }
+                else
+                {
+                    kvp.Value.Stroke = Brushes.Black;
+                }
+            }
+
+            foreach (var vw in visualWires)
+            {
+                if (selectedItem == vw)
+                {
+                    vw.Item1.Stroke = Brushes.Blue;
+                }
+                else
+                {
+                    vw.Item1.Stroke = vw.Item4.Source.State ? Brushes.LightGreen : Brushes.DarkGray;
                 }
             }
         }
