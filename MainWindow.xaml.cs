@@ -198,6 +198,13 @@ namespace LogicSim
             SpawnComponent(led);
         }
 
+        private void BtnClock_Click(object sender, RoutedEventArgs e)
+        {
+            var clock = new Clock();
+            clock.Outputs.Add(new Pin());
+            SpawnComponent(clock);
+        }
+
         private void SpawnComponent(LogicComponent component)
         {
             engine.Components.Add(component);
