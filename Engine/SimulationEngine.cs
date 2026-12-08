@@ -10,14 +10,43 @@ namespace LogicSim.Engine
 
         public void Update()
         {
-            foreach (var wire in Wires)
+            for (int i = 0; i < 100; i++)
             {
-                wire.Propagate();
-            }
+                bool changed = false;
 
-            foreach (var component in Components)
-            {
-                component.Evaluate();
+                foreach (var wire in Wires)
+                {
+                    bool oldState = wire.Target.State;
+                    wire.Propagate();
+                    if (wire.Target.State != oldState)
+                    {
+                        changed = true;
+                    }
+                }
+
+                foreach (var component in Components)
+                {
+                    bool[] oldStates = new bool[component.Outputs.Count];
+                    for (int j = 0; j < component.Outputs.Count; j++)
+                    {
+                        oldStates[j] = component.Outputs[j].State;
+                    }
+
+                    component.Evaluate();
+
+                    for (int j = 0; j < component.Outputs.Count; j++)
+                    {
+                        if (component.Outputs[j].State != oldStates[j])
+                        {
+                            changed = true;
+                        }
+                    }
+                }
+
+                if (!changed)
+                {
+                    break;
+                }
             }
         }
     }
