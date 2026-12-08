@@ -205,6 +205,15 @@ namespace LogicSim
             SpawnComponent(clock);
         }
 
+        private void BtnDFlipFlop_Click(object sender, RoutedEventArgs e)
+        {
+            var ff = new DFlipFlop();
+            ff.Inputs.Add(new Pin());
+            ff.Inputs.Add(new Pin());
+            ff.Outputs.Add(new Pin());
+            SpawnComponent(ff);
+        }
+
         private void SpawnComponent(LogicComponent component)
         {
             engine.Components.Add(component);

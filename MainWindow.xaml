@@ -19,6 +19,7 @@
             <Button Content="Input Switch" Margin="0,5" Click="BtnSwitch_Click"/>
             <Button Content="Output LED" Margin="0,5" Click="BtnLed_Click"/>
             <Button Content="Clock" Margin="0,5" Click="BtnClock_Click"/>
+            <Button Content="D Flip-Flop" Margin="0,5" Click="BtnDFlipFlop_Click"/>
         </StackPanel>
 
         <Canvas x:Name="LogicCanvas" Grid.Column="1" Background="White" ClipToBounds="True">
