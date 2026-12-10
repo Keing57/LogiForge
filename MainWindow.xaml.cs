@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using System.Windows.Media.Effects;
 using LogicSim.Engine;
 using LogicSim.Models;
 
@@ -111,10 +112,20 @@ namespace LogicSim
                 if (selectedItem == kvp.Key)
                 {
                     kvp.Value.Stroke = Brushes.Blue;
+                    if (kvp.Value.Effect == null)
+                    {
+                        kvp.Value.Effect = new DropShadowEffect
+                        {
+                            Color = Colors.Yellow,
+                            BlurRadius = 15,
+                            ShadowDepth = 0
+                        };
+                    }
                 }
                 else
                 {
                     kvp.Value.Stroke = Brushes.Black;
+                    kvp.Value.Effect = null;
                 }
             }
 
@@ -123,10 +134,20 @@ namespace LogicSim
                 if (selectedItem == vw)
                 {
                     vw.Item1.Stroke = Brushes.Blue;
+                    if (vw.Item1.Effect == null)
+                    {
+                        vw.Item1.Effect = new DropShadowEffect
+                        {
+                            Color = Colors.Yellow,
+                            BlurRadius = 10,
+                            ShadowDepth = 0
+                        };
+                    }
                 }
                 else
                 {
                     vw.Item1.Stroke = vw.Item4.Source.State ? Brushes.LightGreen : Brushes.DarkGray;
+                    vw.Item1.Effect = null;
                 }
             }
         }
