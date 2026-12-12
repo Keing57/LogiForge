@@ -235,6 +235,26 @@ namespace LogicSim
             SpawnComponent(ff);
         }
 
+        private void MenuClearCanvas_Click(object sender, RoutedEventArgs e)
+        {
+            var result = MessageBox.Show("Are you sure you want to clear the canvas?", "Clear Canvas", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (result == MessageBoxResult.Yes)
+            {
+                engine.Components.Clear();
+                engine.Wires.Clear();
+                componentVisuals.Clear();
+                visualWires.Clear();
+                LogicCanvas.Children.Clear();
+                selectedItem = null;
+                
+                isDragging = false;
+                draggedElement = null;
+                isDrawingWire = false;
+                currentWireLine = null;
+                currentStartPinNode = null;
+            }
+        }
+
         private void SpawnComponent(LogicComponent component)
         {
             engine.Components.Add(component);

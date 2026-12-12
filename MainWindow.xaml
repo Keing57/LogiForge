@@ -3,12 +3,22 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="LogicSim" Height="600" Width="900">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="200"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Column="0" Background="LightGray">
+        <Menu Grid.Row="0" Grid.ColumnSpan="2">
+            <MenuItem Header="Edit">
+                <MenuItem Header="Clear Canvas" Click="MenuClearCanvas_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <StackPanel Grid.Row="1" Grid.Column="0" Background="LightGray">
             <TextBlock Text="Toolbox" FontWeight="Bold" Margin="0,0,0,10"/>
             <Button Content="AND Gate" Margin="0,5" Click="BtnAnd_Click"/>
             <Button Content="OR Gate" Margin="0,5" Click="BtnOr_Click"/>
@@ -22,7 +32,7 @@
             <Button Content="D Flip-Flop" Margin="0,5" Click="BtnDFlipFlop_Click"/>
         </StackPanel>
 
-        <Canvas x:Name="LogicCanvas" Grid.Column="1" Background="White" ClipToBounds="True">
+        <Canvas x:Name="LogicCanvas" Grid.Row="1" Grid.Column="1" Background="White" ClipToBounds="True">
         </Canvas>
     </Grid>
 </Window>
