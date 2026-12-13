@@ -36,7 +36,15 @@
             <Button Content="D Flip-Flop" Margin="0,5" Click="BtnDFlipFlop_Click"/>
         </StackPanel>
 
-        <Canvas x:Name="LogicCanvas" Grid.Row="1" Grid.Column="1" Background="White" ClipToBounds="True">
-        </Canvas>
+        <Border x:Name="CanvasContainer" Grid.Row="1" Grid.Column="1" Background="White" ClipToBounds="True">
+            <Canvas x:Name="LogicCanvas" Background="Transparent">
+                <Canvas.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="CanvasScale" ScaleX="1" ScaleY="1" />
+                        <TranslateTransform x:Name="CanvasTranslate" X="0" Y="0" />
+                    </TransformGroup>
+                </Canvas.RenderTransform>
+            </Canvas>
+        </Border>
     </Grid>
 </Window>

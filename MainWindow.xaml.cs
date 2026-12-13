@@ -27,6 +27,9 @@ namespace LogicSim
         private Ellipse currentStartPinNode;
         private List<Tuple<Line, Ellipse, Ellipse, Wire>> visualWires = new List<Tuple<Line, Ellipse, Ellipse, Wire>>();
         
+        private bool isPanning = false;
+        private Point panStart;
+        
         private Dictionary<LogicComponent, Rectangle> componentVisuals = new Dictionary<LogicComponent, Rectangle>();
         private DispatcherTimer simulationTimer;
 
@@ -39,6 +42,11 @@ namespace LogicSim
             LogicCanvas.MouseLeftButtonDown += LogicCanvas_MouseLeftButtonDown;
             LogicCanvas.MouseMove += LogicCanvas_MouseMove;
             LogicCanvas.MouseLeftButtonUp += LogicCanvas_MouseLeftButtonUp;
+            
+            CanvasContainer.MouseWheel += CanvasContainer_MouseWheel;
+            CanvasContainer.MouseDown += CanvasContainer_MouseDown;
+            CanvasContainer.MouseMove += CanvasContainer_MouseMove;
+            CanvasContainer.MouseUp += CanvasContainer_MouseUp;
             
             simulationTimer = new DispatcherTimer();
             simulationTimer.Interval = TimeSpan.FromMilliseconds(50);
@@ -95,6 +103,55 @@ namespace LogicSim
         private void LogicCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             SetSelection(null);
+        }
+
+        private void CanvasContainer_MouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            double zoomFactor = e.Delta > 0 ? 1.1 : 1.0 / 1.1;
+            Point mousePos = e.GetPosition(LogicCanvas);
+
+            double dx = mousePos.X * (CanvasScale.ScaleX * zoomFactor - CanvasScale.ScaleX);
+            double dy = mousePos.Y * (CanvasScale.ScaleY * zoomFactor - CanvasScale.ScaleY);
+            
+            CanvasScale.ScaleX *= zoomFactor;
+            CanvasScale.ScaleY *= zoomFactor;
+            
+            CanvasTranslate.X -= dx;
+            CanvasTranslate.Y -= dy;
+        }
+
+        private void CanvasContainer_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.MiddleButton == MouseButtonState.Pressed)
+            {
+                isPanning = true;
+                panStart = e.GetPosition(CanvasContainer);
+                CanvasContainer.CaptureMouse();
+            }
+        }
+
+        private void CanvasContainer_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (isPanning)
+            {
+                Point currentPos = e.GetPosition(CanvasContainer);
+                double dx = currentPos.X - panStart.X;
+                double dy = currentPos.Y - panStart.Y;
+
+                CanvasTranslate.X += dx;
+                CanvasTranslate.Y += dy;
+
+                panStart = currentPos;
+            }
+        }
+
+        private void CanvasContainer_MouseUp(object sender, MouseButtonEventArgs e)
+        {
+            if (isPanning && e.MiddleButton == MouseButtonState.Released)
+            {
+                isPanning = false;
+                CanvasContainer.ReleaseMouseCapture();
+            }
         }
 
         private void SimulationTimer_Tick(object sender, EventArgs e)
