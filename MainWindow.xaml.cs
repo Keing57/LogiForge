@@ -298,6 +298,130 @@ namespace LogicSim
             }
         }
 
+        private void MenuLoad_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog ofd = new OpenFileDialog();
+            ofd.Filter = "JSON file (*.json)|*.json";
+            if (ofd.ShowDialog() == true)
+            {
+                string json = File.ReadAllText(ofd.FileName);
+                var data = JsonSerializer.Deserialize<CircuitData>(json);
+
+                if (data != null)
+                {
+                    engine.Components.Clear();
+                    engine.Wires.Clear();
+                    componentVisuals.Clear();
+                    visualWires.Clear();
+                    LogicCanvas.Children.Clear();
+                    selectedItem = null;
+                    isDragging = false;
+                    draggedElement = null;
+                    isDrawingWire = false;
+                    currentWireLine = null;
+                    currentStartPinNode = null;
+
+                    foreach (var cd in data.Components)
+                    {
+                        LogicComponent comp = null;
+                        switch (cd.Type)
+                        {
+                            case "GateAND": comp = new GateAND(); comp.Inputs.Add(new Pin()); comp.Inputs.Add(new Pin()); comp.Outputs.Add(new Pin()); break;
+                            case "GateOR": comp = new GateOR(); comp.Inputs.Add(new Pin()); comp.Inputs.Add(new Pin()); comp.Outputs.Add(new Pin()); break;
+                            case "GateNOT": comp = new GateNOT(); comp.Inputs.Add(new Pin()); comp.Outputs.Add(new Pin()); break;
+                            case "GateXOR": comp = new GateXOR(); comp.Inputs.Add(new Pin()); comp.Inputs.Add(new Pin()); comp.Outputs.Add(new Pin()); break;
+                            case "GateNAND": comp = new GateNAND(); comp.Inputs.Add(new Pin()); comp.Inputs.Add(new Pin()); comp.Outputs.Add(new Pin()); break;
+                            case "GateNOR": comp = new GateNOR(); comp.Inputs.Add(new Pin()); comp.Inputs.Add(new Pin()); comp.Outputs.Add(new Pin()); break;
+                            case "InputSwitch": 
+                                var sw = new InputSwitch(); 
+                                sw.Outputs.Add(new Pin()); 
+                                sw.IsOn = cd.IsOn; 
+                                comp = sw; 
+                                break;
+                            case "OutputLED": comp = new OutputLED(); comp.Inputs.Add(new Pin()); break;
+                            case "Clock": comp = new Clock(); comp.Outputs.Add(new Pin()); break;
+                            case "DFlipFlop": comp = new DFlipFlop(); comp.Inputs.Add(new Pin()); comp.Inputs.Add(new Pin()); comp.Outputs.Add(new Pin()); break;
+                        }
+                        
+                        if (comp != null)
+                        {
+                            SpawnComponent(comp);
+                            var rect = componentVisuals[comp];
+                            var container = (Canvas)VisualTreeHelper.GetParent(rect);
+                            Canvas.SetLeft(container, cd.X);
+                            Canvas.SetTop(container, cd.Y);
+                        }
+                    }
+
+                    foreach (var wd in data.Wires)
+                    {
+                        if (wd.SourceComponentIndex >= 0 && wd.SourceComponentIndex < engine.Components.Count &&
+                            wd.TargetComponentIndex >= 0 && wd.TargetComponentIndex < engine.Components.Count)
+                        {
+                            var sourceComp = engine.Components[wd.SourceComponentIndex];
+                            var targetComp = engine.Components[wd.TargetComponentIndex];
+
+                            if (wd.SourcePinIndex >= 0 && wd.SourcePinIndex < sourceComp.Outputs.Count &&
+                                wd.TargetPinIndex >= 0 && wd.TargetPinIndex < targetComp.Inputs.Count)
+                            {
+                                var sourcePin = sourceComp.Outputs[wd.SourcePinIndex];
+                                var targetPin = targetComp.Inputs[wd.TargetPinIndex];
+
+                                var wire = new Wire { Source = sourcePin, Target = targetPin };
+                                engine.Wires.Add(wire);
+
+                                var sourceRect = componentVisuals[sourceComp];
+                                var sourceContainer = (Canvas)VisualTreeHelper.GetParent(sourceRect);
+                                Ellipse startNode = null;
+                                foreach (var child in sourceContainer.Children)
+                                {
+                                    if (child is Ellipse el && el.Tag == sourcePin)
+                                    {
+                                        startNode = el;
+                                        break;
+                                    }
+                                }
+
+                                var targetRect = componentVisuals[targetComp];
+                                var targetContainer = (Canvas)VisualTreeHelper.GetParent(targetRect);
+                                Ellipse targetNode = null;
+                                foreach (var child in targetContainer.Children)
+                                {
+                                    if (child is Ellipse el && el.Tag == targetPin)
+                                    {
+                                        targetNode = el;
+                                        break;
+                                    }
+                                }
+
+                                if (startNode != null && targetNode != null)
+                                {
+                                    var line = new Line
+                                    {
+                                        Stroke = Brushes.Black,
+                                        StrokeThickness = 2
+                                    };
+                                    LogicCanvas.Children.Add(line);
+                                    
+                                    var vw = new Tuple<Line, Ellipse, Ellipse, Wire>(line, startNode, targetNode, wire);
+                                    visualWires.Add(vw);
+                                    
+                                    line.Tag = vw;
+                                    line.MouseLeftButtonDown += (s, ev) =>
+                                    {
+                                        ev.Handled = true;
+                                        SetSelection(vw);
+                                    };
+                                }
+                            }
+                        }
+                    }
+                    LogicCanvas.UpdateLayout();
+                    UpdateVisualWires();
+                }
+            }
+        }
+
         private Tuple<int, int> FindPinLocation(Pin pin)
         {
             for (int i = 0; i < engine.Components.Count; i++)
