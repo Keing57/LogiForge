@@ -13,6 +13,9 @@
         </Grid.ColumnDefinitions>
 
         <Menu Grid.Row="0" Grid.ColumnSpan="2">
+            <MenuItem Header="File">
+                <MenuItem Header="Save" Click="MenuSave_Click"/>
+            </MenuItem>
             <MenuItem Header="Edit">
                 <MenuItem Header="Clear Canvas" Click="MenuClearCanvas_Click"/>
             </MenuItem>

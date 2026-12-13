@@ -7,6 +7,9 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Windows.Media.Effects;
+using System.IO;
+using System.Text.Json;
+using Microsoft.Win32;
 using LogicSim.Engine;
 using LogicSim.Models;
 
@@ -253,6 +256,63 @@ namespace LogicSim
                 currentWireLine = null;
                 currentStartPinNode = null;
             }
+        }
+
+        private void MenuSave_Click(object sender, RoutedEventArgs e)
+        {
+            SaveFileDialog sfd = new SaveFileDialog();
+            sfd.Filter = "JSON file (*.json)|*.json";
+            if (sfd.ShowDialog() == true)
+            {
+                var data = new CircuitData();
+                foreach (var comp in engine.Components)
+                {
+                    var cd = new ComponentData();
+                    cd.Type = comp.GetType().Name;
+                    var rect = componentVisuals[comp];
+                    var container = (Canvas)VisualTreeHelper.GetParent(rect);
+                    cd.X = Canvas.GetLeft(container);
+                    cd.Y = Canvas.GetTop(container);
+                    if (comp is InputSwitch sw) cd.IsOn = sw.IsOn;
+                    data.Components.Add(cd);
+                }
+
+                foreach (var wire in engine.Wires)
+                {
+                    var wd = new WireData();
+                    var sourceLoc = FindPinLocation(wire.Source);
+                    var targetLoc = FindPinLocation(wire.Target);
+                    
+                    if (sourceLoc != null && targetLoc != null)
+                    {
+                        wd.SourceComponentIndex = sourceLoc.Item1;
+                        wd.SourcePinIndex = sourceLoc.Item2;
+                        wd.TargetComponentIndex = targetLoc.Item1;
+                        wd.TargetPinIndex = targetLoc.Item2;
+                        data.Wires.Add(wd);
+                    }
+                }
+
+                string json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
+                File.WriteAllText(sfd.FileName, json);
+            }
+        }
+
+        private Tuple<int, int> FindPinLocation(Pin pin)
+        {
+            for (int i = 0; i < engine.Components.Count; i++)
+            {
+                var comp = engine.Components[i];
+                for (int j = 0; j < comp.Outputs.Count; j++)
+                {
+                    if (comp.Outputs[j] == pin) return new Tuple<int, int>(i, j);
+                }
+                for (int j = 0; j < comp.Inputs.Count; j++)
+                {
+                    if (comp.Inputs[j] == pin) return new Tuple<int, int>(i, j);
+                }
+            }
+            return null;
         }
 
         private void SpawnComponent(LogicComponent component)
