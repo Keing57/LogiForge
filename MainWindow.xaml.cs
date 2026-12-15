@@ -187,6 +187,19 @@ namespace LogicSim
                     kvp.Value.Stroke = Brushes.Black;
                     kvp.Value.Effect = null;
                 }
+
+                var container = (Canvas)VisualTreeHelper.GetParent(kvp.Value);
+                foreach (var child in container.Children)
+                {
+                    if (child is Ellipse el && el.Tag is Pin pin)
+                    {
+                        string newText = "State: " + (pin.State ? "1" : "0");
+                        if (el.ToolTip as string != newText)
+                        {
+                            el.ToolTip = newText;
+                        }
+                    }
+                }
             }
 
             foreach (var vw in visualWires)
