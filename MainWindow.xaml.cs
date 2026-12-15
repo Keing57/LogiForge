@@ -171,12 +171,12 @@ namespace LogicSim
 
                 if (selectedItem == kvp.Key)
                 {
-                    kvp.Value.Stroke = Brushes.Blue;
+                    kvp.Value.Stroke = Brushes.Cyan;
                     if (kvp.Value.Effect == null)
                     {
                         kvp.Value.Effect = new DropShadowEffect
                         {
-                            Color = Colors.Yellow,
+                            Color = Colors.Cyan,
                             BlurRadius = 15,
                             ShadowDepth = 0
                         };
@@ -184,7 +184,7 @@ namespace LogicSim
                 }
                 else
                 {
-                    kvp.Value.Stroke = Brushes.Black;
+                    kvp.Value.Stroke = Brushes.White;
                     kvp.Value.Effect = null;
                 }
 
@@ -206,12 +206,12 @@ namespace LogicSim
             {
                 if (selectedItem == vw)
                 {
-                    vw.Item1.Stroke = Brushes.Blue;
+                    vw.Item1.Stroke = Brushes.Cyan;
                     if (vw.Item1.Effect == null)
                     {
                         vw.Item1.Effect = new DropShadowEffect
                         {
-                            Color = Colors.Yellow,
+                            Color = Colors.Cyan,
                             BlurRadius = 10,
                             ShadowDepth = 0
                         };
@@ -219,7 +219,7 @@ namespace LogicSim
                 }
                 else
                 {
-                    vw.Item1.Stroke = vw.Item4.Source.State ? Brushes.LightGreen : Brushes.DarkGray;
+                    vw.Item1.Stroke = vw.Item4.Source.State ? Brushes.LimeGreen : Brushes.Gray;
                     vw.Item1.Effect = null;
                 }
             }
@@ -468,7 +468,7 @@ namespace LogicSim
                                 {
                                     var line = new Line
                                     {
-                                        Stroke = Brushes.Black,
+                                        Stroke = Brushes.White,
                                         StrokeThickness = 2
                                     };
                                     LogicCanvas.Children.Add(line);
@@ -525,20 +525,22 @@ namespace LogicSim
             {
                 Width = 60,
                 Height = 40,
-                Stroke = Brushes.Black,
-                StrokeThickness = 2
+                Stroke = Brushes.White,
+                StrokeThickness = 2,
+                RadiusX = 5,
+                RadiusY = 5
             };
             Canvas.SetLeft(rect, 10);
             Canvas.SetTop(rect, 0);
 
             if (component is InputSwitch switchComp)
             {
-                rect.Fill = switchComp.IsOn ? Brushes.LightGreen : Brushes.LightGray;
+                rect.Fill = switchComp.IsOn ? Brushes.LimeGreen : Brushes.DimGray;
                 container.MouseRightButtonDown += (s, e) =>
                 {
                     e.Handled = true;
                     switchComp.IsOn = !switchComp.IsOn;
-                    rect.Fill = switchComp.IsOn ? Brushes.LightGreen : Brushes.LightGray;
+                    rect.Fill = switchComp.IsOn ? Brushes.LimeGreen : Brushes.DimGray;
                 };
             }
             else if (component is OutputLED)
@@ -547,7 +549,7 @@ namespace LogicSim
             }
             else
             {
-                rect.Fill = Brushes.LightBlue;
+                rect.Fill = (SolidColorBrush)(new BrushConverter().ConvertFrom("#2D2D30"));
             }
 
             componentVisuals[component] = rect;
@@ -555,7 +557,8 @@ namespace LogicSim
             var text = new TextBlock
             {
                 Text = component.GetType().Name.Replace("Gate", "").Replace("Input", "").Replace("Output", ""),
-                FontWeight = FontWeights.Bold
+                FontWeight = FontWeights.Bold,
+                Foreground = Brushes.White
             };
             text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             Canvas.SetLeft(text, 10 + (60 - text.DesiredSize.Width) / 2);
@@ -570,8 +573,8 @@ namespace LogicSim
                 {
                     Width = 10,
                     Height = 10,
-                    Fill = Brushes.White,
-                    Stroke = Brushes.Black,
+                    Fill = Brushes.DarkGray,
+                    Stroke = Brushes.White,
                     StrokeThickness = 1,
                     Tag = component.Inputs[i]
                 };
@@ -587,8 +590,8 @@ namespace LogicSim
                 {
                     Width = 10,
                     Height = 10,
-                    Fill = Brushes.White,
-                    Stroke = Brushes.Black,
+                    Fill = Brushes.DarkGray,
+                    Stroke = Brushes.White,
                     StrokeThickness = 1,
                     Tag = component.Outputs[i]
                 };
@@ -618,7 +621,7 @@ namespace LogicSim
 
             currentWireLine = new Line
             {
-                Stroke = Brushes.Black,
+                Stroke = Brushes.White,
                 StrokeThickness = 2,
                 X1 = center.X,
                 Y1 = center.Y,

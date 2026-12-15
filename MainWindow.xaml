@@ -22,8 +22,8 @@
             </MenuItem>
         </Menu>
 
-        <StackPanel Grid.Row="1" Grid.Column="0" Background="LightGray">
-            <TextBlock Text="Toolbox" FontWeight="Bold" Margin="0,0,0,10"/>
+        <StackPanel Grid.Row="1" Grid.Column="0" Background="#2D2D2D">
+            <TextBlock Text="Toolbox" FontWeight="Bold" Foreground="White" Margin="0,0,0,10"/>
             <Button Content="AND Gate" Margin="0,5" Click="BtnAnd_Click"/>
             <Button Content="OR Gate" Margin="0,5" Click="BtnOr_Click"/>
             <Button Content="NOT Gate" Margin="0,5" Click="BtnNot_Click"/>
@@ -36,7 +36,24 @@
             <Button Content="D Flip-Flop" Margin="0,5" Click="BtnDFlipFlop_Click"/>
         </StackPanel>
 
-        <Border x:Name="CanvasContainer" Grid.Row="1" Grid.Column="1" Background="White" ClipToBounds="True">
+        <Border x:Name="CanvasContainer" Grid.Row="1" Grid.Column="1" ClipToBounds="True">
+            <Border.Background>
+                <DrawingBrush TileMode="Tile" Viewport="0,0,40,40" ViewportUnits="Absolute">
+                    <DrawingBrush.Drawing>
+                        <GeometryDrawing>
+                            <GeometryDrawing.Geometry>
+                                <RectangleGeometry Rect="0,0,40,40"/>
+                            </GeometryDrawing.Geometry>
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#333333" Thickness="1"/>
+                            </GeometryDrawing.Pen>
+                            <GeometryDrawing.Brush>
+                                <SolidColorBrush Color="#1E1E1E"/>
+                            </GeometryDrawing.Brush>
+                        </GeometryDrawing>
+                    </DrawingBrush.Drawing>
+                </DrawingBrush>
+            </Border.Background>
             <Canvas x:Name="LogicCanvas" Background="Transparent">
                 <Canvas.RenderTransform>
                     <TransformGroup>
